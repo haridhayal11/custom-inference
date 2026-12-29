@@ -1,0 +1,21 @@
+"""Bench client for any OpenAI-compatible server that returns llama.cpp-style `timings`."""
+import json, os, sys, time, urllib.request, pathlib
+def ask(url, content, n, temp, seed, effort="low"):
+    body = {"model":"m","messages":[{"role":"user","content":content}],"max_tokens":n,
+            "temperature":temp,"seed":seed,"reasoning_effort":effort,"cache_prompt":False}
+    r = urllib.request.Request(url+"/v1/chat/completions", json.dumps(body).encode(), {"Content-Type":"application/json","Authorization":"Bearer "+os.environ.get("API_KEY","")})
+    return json.load(urllib.request.urlopen(r, timeout=300))
+if __name__ == "__main__":
+    url, label, n_tok = sys.argv[1], sys.argv[2], int(sys.argv[3])
+    temps = [float(t) for t in (sys.argv[4] if len(sys.argv)>4 else "1.0").split(",")]
+    seeds = [int(x) for x in (sys.argv[5] if len(sys.argv)>5 else "42").split(",")]
+    prompts = json.load(open(pathlib.Path(__file__).parent/"prompts.json"))
+    ask(url, "Say hi.", 32, 1.0, 1)
+    for temp in temps:
+        G=[0,0,0]
+        for p in prompts:
+            ms=n=st=0
+            for seed in seeds:
+                t = ask(url, p["content"], n_tok, temp, seed)["timings"]; ms+=t["predicted_ms"]; n+=t["predicted_n"]; st+=t["predicted_n"]-t.get("draft_n_accepted",0)
+            G=[G[0]+ms,G[1]+n,G[2]+st]; print(f"{label} T={temp} {p['id']:8s} {n/ms*1e3:6.1f} t/s  tok/step {n/st:5.2f}  ms/step {ms/st:6.2f}", flush=True)
+        print(f"{label} T={temp} TOTAL    {G[1]/G[0]*1e3:6.1f} t/s  tok/step {G[1]/G[2]:5.2f}  ms/step {G[0]/G[2]:6.2f}  ({len(seeds)} seeds)", flush=True)

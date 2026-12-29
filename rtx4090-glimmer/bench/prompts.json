@@ -1,0 +1,8 @@
+[
+ {"id":"code","content":"Implement an LRU cache class in Python with get/put, type hints, docstrings, and pytest unit tests."},
+ {"id":"prose","content":"Write a short story about a lighthouse keeper who discovers that the light attracts something other than ships."},
+ {"id":"math","content":"A bag has 5 red, 7 blue and 8 green marbles. Three are drawn without replacement. Find the probability that all three have different colours, and the probability that at least two are green. Show the working."},
+ {"id":"explain","content":"Explain how TCP congestion control works, covering slow start, congestion avoidance, fast retransmit and CUBIC, for a developer who knows networking basics."},
+ {"id":"json","content":"Produce a JSON array of 15 fictional employees with fields id, name, department, title, salary, start_date, skills (3 strings) and manager_id. Output only JSON."},
+ {"id":"chat","content":"I have a free weekend in Lisbon with two kids aged 6 and 9. What should we do? Keep it practical."}
+]
